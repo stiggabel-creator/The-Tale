@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türen – Merkspiel</title>
+
+<style>
+html, body {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    font-family: sans-serif;
+    overflow: hidden;
+}
+
+.game-container {
+    position: relative;
+    height: 100%;
+    width: 100%;
+}
+
+/* ------------------------------------ */
+/*              HINTERGRUND             */
+/* ------------------------------------ */
+
+.wall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url(vsimage/wandD.png);
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+}
+
+.floor {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background-image: url(vsimage/Boden.png);
+    background-size: cover;
+    background-position: bottom;
+    z-index: 0;
+}
+
+/* ------------------------------------ */
+/*               TÜREN                  */
+/* ------------------------------------ */
+
+.door-container {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 6vw;
+    z-index: 2;
+    transform: translateX(-50%);
+}
+
+.door-wrapper {
+    position: relative;
+    width: 14vw;
+    max-width: 220px;
+    aspect-ratio: 5/7;
+}
+
+.black-area {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-image: url("vsimage/schwarzproto.jpg");
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+}
+
+.door-leaf {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-size: cover;
+    background-position: center;
+    border: none;
+    cursor: pointer;
+    transform-origin: left center;
+    transition: transform 0.4s ease;
+    z-index: 2;
+}
+
+.door-leaf:hover {
+    transform: perspective(800px) rotateY(-15deg);
+}
+
+.door-leaf.open {
+    transform: perspective(800px) rotateY(-90deg) !important;
+}
+
+/* ------------------------------------ */
+/*               HELD                   */
+/* ------------------------------------ */
+
+#hero {
+    position: absolute;
+    left: 1vw;
+    bottom: -1vw;
+    z-index: 5;
+
+    height: 40vh;
+    width: calc(40vh * (2 / 3));
+
+    object-fit: contain;
+
+    pointer-events: auto;
+
+    animation: breathing 2.8s ease-in-out infinite;
+}
+
+@keyframes breathing {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+/* ------------------------------------ */
+/*               DUNGEON VIGNETTE       */
+/* ------------------------------------ */
+
+#vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+
+    box-shadow: inset 0 0 250px rgba(0, 0, 0, 0.9);
+}
+
+/* ------------------------------------ */
+/*               FADE OVERLAY           */
+/* ------------------------------------ */
+
+#fadeOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+    transition: opacity 0.7s ease;
+}
+
+@media (max-width: 600px) {
+    .door-wrapper {
+        width: 30vw;
+    }
+
+    #hero {
+        height: 45vh;
+        width: calc(45vh * (2 / 3));
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- DUNGEON VIGNETTE -->
+<div id="vignette"></div>
+
+<div class="game-container">
+
+    <!-- HELD -->
+    <img id="hero" src="vsimage/Held.png" alt="Held">
+
+    <div class="wall"></div>
+    <div class="floor" id="floor"></div>
+    <div class="door-container" id="doorContainer"></div>
+</div>
+
+<!-- FADE OVERLAY -->
+<div id="fadeOverlay"></div>
+
+<!-- SOUND DATEIEN -->
+<audio id="hoverSound" src="VSaudio/Shwush.mp3" preload="auto"></audio>
+<audio id="openSound" src="VSaudio/door wood2.wav" preload="auto"></audio>
+<audio id="music" src="VSaudio/Pete The Cat.wav" preload="auto" loop></audio>
+
+<!-- HERO SOUND -->
+<audio id="heroSound" src="VSaudio/Thinking....mp3" preload="auto"></audio>
+
+<script>
+const container = document.getElementById("doorContainer");
+
+// Sounds
+const hoverSound = document.getElementById("hoverSound");
+const openSound = document.getElementById("openSound");
+const heroSound = document.getElementById("heroSound");
+const bgMusic = document.getElementById("music");
+
+// Held-Hover-Sound
+const hero = document.getElementById("hero");
+hero.addEventListener("mouseenter", () => {
+    heroSound.currentTime = 0;
+    heroSound.play().catch(() => {});
+});
+
+// Musik erst nach dem ersten Klick starten (iOS-Schutz)
+document.body.addEventListener("click", () => {
+    if(!bgMusic.playing) {
+        bgMusic.volume = 0.4;
+        bgMusic.play().catch(() => {});
+        sessionStorage.setItem('musicPlaying', 'true');
+    }
+}, { once: true });
+
+// Prüfen, ob Musik beim Laden laufen soll
+window.addEventListener('load', () => {
+    if (sessionStorage.getItem('musicPlaying') === 'true' &&
+        !window.location.href.includes("gameover")) {
+        bgMusic.volume = 0.4;
+        bgMusic.play().catch(() => {});
+    }
+});
+
+// ----------------------------------
+//        TÜREN DEFINIEREN
+// ----------------------------------
+
+let doors = [
+    { correct: true,  img: "vsimage/seite4richtig.png", next: "seite5.html" },
+    { correct: false, img: "vsimage/TurD1.png",    next: "gameover1D.html" },
+    { correct: false, img: "vsimage/TurD2.png",    next: "gameover2D.html" }
+];
+
+// Reihenfolge mischen
+doors.sort(() => Math.random() - 0.5);
+
+// Türen erzeugen
+doors.forEach(function(door) {
+
+    const wrap = document.createElement("div");
+    wrap.classList.add("door-wrapper");
+
+    const black = document.createElement("div");
+    black.classList.add("black-area");
+
+    const leaf = document.createElement("button");
+    leaf.classList.add("door-leaf");
+    leaf.style.backgroundImage = "url('" + door.img + "')";
+
+    // Hover-Sound
+    leaf.addEventListener("mouseenter", () => {
+        hoverSound.currentTime = 0;
+        hoverSound.play().catch(() => {});
+    });
+
+    // Tür-Klick
+    leaf.addEventListener("click", function() {
+
+        openSound.currentTime = 0;
+        openSound.play().catch(() => {});
+
+        leaf.classList.add("open");
+        leaf.style.pointerEvents = "none";
+
+        const overlay = document.getElementById("fadeOverlay");
+        setTimeout(() => {
+            overlay.style.opacity = 1;
+        }, 400);
+
+        setTimeout(() => {
+            window.location.href = door.next;
+        }, 1100);
+    });
+
+    wrap.appendChild(black);
+    wrap.appendChild(leaf);
+    container.appendChild(wrap);
+});
+
+// Dynamischer Boden
+function adjustFloor() {
+    const doorWrappers = document.querySelectorAll('.door-wrapper');
+    if (doorWrappers.length === 0) return;
+
+    const doorRect = doorWrappers[0].getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+
+    const doorContainer = document.querySelector('.door-container');
+    const containerTop = (viewportHeight / 2) - (doorRect.height / 2);
+    doorContainer.style.top = containerTop + 'px';
+
+    const floor = document.getElementById('floor');
+    floor.style.top = (containerTop + doorRect.height) + 'px';
+    floor.style.height = (viewportHeight - (containerTop + doorRect.height)) + 'px';
+}
+
+window.addEventListener('load', adjustFloor);
+window.addEventListener('resize', adjustFloor);
+</script>
+
+</body>
+</html>

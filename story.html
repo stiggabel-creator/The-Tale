@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story Dialog</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: sans-serif;
+    background-image: url(vsimage/Hintergrundmenu1.png); /* Platzhalter */
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+/* Figuren */
+#hero, #narr {
+    position: absolute;
+    bottom: 140px; /* über Dialogbox */
+    width: 15%; /* proportional skalierbar */
+    max-width: 200px;
+    height: auto;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+#hero { left: 5%; }
+#narr { right: 5%; }
+
+/* Dialogbox */
+#dialogBox {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 1000px;
+    min-height: 120px;
+    background: rgba(0,0,0,0.7);
+    border: 4px solid #fff;
+    border-radius: 15px;
+    padding: 15px 20px;
+    color: #fff;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    z-index: 10;
+}
+
+/* Weiter Button */
+#nextBtn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 80px;
+    height: 80px;
+    background: url(vsimage/weiterbutton.png) no-repeat center center; /* Platzhalter */
+    background-size: contain;
+    border: none;
+    cursor: pointer;
+    z-index: 15;
+    display: none;
+    transition: transform 0.2s ease;
+}
+#nextBtn:hover {
+    transform: scale(1.1);
+}
+
+#dialogText {
+    display: inline;
+}
+</style>
+</head>
+<body>
+
+<img id="hero" src="vsimage/Heldgespräch.png" alt="Hero">
+<img id="narr" src="vsimage/narrgespräch.png" alt="Narr">
+
+<div id="dialogBox"><span id="dialogText"></span></div>
+<button id="nextBtn"></button>
+
+<!-- Sounds -->
+<audio id="bgMusic" src="VSaudio/laberfete.mp3" preload="auto" loop></audio>
+<audio id="typeSound" src="VSaudio/cartoon phone talking sound effect.mp3" preload="auto"></audio>
+<audio id="clickSound" src="VSaudio/Clic.mp3" preload="auto"></audio>
+
+<script>
+const dialogs = [
+    { speaker: 'hero', text: "Wahrlich dies tu ich eine gelungene Fete nennen, man könne dem Junker kaum einen Geizhals schimpfen." },
+    { speaker: 'narr', text: "Da geb ich 'hicks' euch recht mein Herr, der Wein tut fließen wie 'hicks' der Berge sprudelnd Quellen hehe." },
+    { speaker: 'hero', text: "Apropos fließende Quellen, mich düngt ich müsse den Abort ersuchen. Wärt ihr so edel mir den Weg zu weisen?" },
+    { speaker: 'narr', text: "Dies ist mir ein leichtes 'hick' dort die Trepp hinunter und durch die Türe 'hick' und ihr seid quasi schon im gelobten Land hehe." }
+];
+
+let currentDialog = 0;
+const heroImg = document.getElementById('hero');
+const narrImg = document.getElementById('narr');
+const dialogText = document.getElementById('dialogText');
+const nextBtn = document.getElementById('nextBtn');
+const typeSound = document.getElementById('typeSound');
+const clickSound = document.getElementById('clickSound');
+const bgMusic = document.getElementById('bgMusic');
+const dialogBox = document.getElementById('dialogBox');
+
+// Hintergrundmusik starten nach erstem Klick
+window.addEventListener('click', () => {
+    bgMusic.volume = 0.4;
+    bgMusic.play().catch(()=>{});
+}, { once: true });
+
+function showDialog(index){
+    nextBtn.style.display = 'none';
+    dialogText.innerHTML = '';
+    
+    const dialog = dialogs[index];
+
+    // Figuren einblenden
+    if(dialog.speaker === 'hero'){
+        heroImg.style.opacity = 1;
+        narrImg.style.opacity = 0;
+    } else {
+        heroImg.style.opacity = 0;
+        narrImg.style.opacity = 1;
+    }
+
+    const words = dialog.text.split(' ');
+    let i = 0;
+    
+    // Type-Sound starten einmalig
+    typeSound.currentTime = 0;
+    typeSound.play().catch(()=>{});
+
+    const interval = setInterval(() => {
+        dialogText.innerHTML += words[i] + ' ';
+        i++;
+        if(i >= words.length){
+            clearInterval(interval);
+            nextBtn.style.display = 'block';
+            typeSound.pause();
+        }
+    }, 200); // Wortgeschwindigkeit
+}
+
+// Erstes Dialog zeigen
+showDialog(currentDialog);
+
+// Weiter Button Klick
+nextBtn.addEventListener('click', () => {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(()=>{});
+
+    currentDialog++;
+    if(currentDialog < dialogs.length){
+        showDialog(currentDialog);
+    } else {
+        // Ende -> Gewinnseite
+        window.location.href = 'seite1.html';
+    }
+});
+</script>
+
+</body>
+</html>

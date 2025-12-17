@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Startmenü</title>
+
+<style>
+html, body {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-image: url(vsimage/hintergrundstart.png); 
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    opacity: 0;
+    animation: introFade 2.2s ease-out forwards;
+    transform: scale(1.05);
+    transition: opacity 0.8s ease;
+}
+
+@keyframes introFade {
+    0% { opacity: 0; transform: scale(1.08); filter: brightness(0.4); }
+    50% { opacity: 1; transform: scale(1.03); }
+    100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+/* Dungeon-Vignette */
+body::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, transparent 55%, rgba(0,0,0,0.65) 100%);
+    z-index: 1;
+}
+
+/* Logo oben */
+#logo {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60vw;
+    max-width: 400px;
+    z-index: 5;
+    animation: logoPulse 4.5s infinite ease-in-out;
+}
+
+@keyframes logoPulse {
+    0%   { transform: translateX(-50%) scale(1); opacity: 1; }
+    50%  { transform: translateX(-50%) scale(1.025); opacity: 0.93; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* Startbutton */
+#startBtn {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    width: 150px;
+    height: 150px;
+    transform: translateX(-50%);
+    background: url(vsimage/startbutton.png) no-repeat center center; /* ERSETZEN */
+    background-size: contain;
+    cursor: pointer;
+    border: none;
+    z-index: 5;
+    animation: buttonFloat 3s ease-in-out infinite, buttonGlow 2.5s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+
+@keyframes buttonFloat {
+    0%   { transform: translateX(-50%) translateY(0); }
+    50%  { transform: translateX(-50%) translateY(-12px); }
+    100% { transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes buttonGlow {
+    0%   { filter: drop-shadow(0 0 2px rgba(255,255,255,0.3)); }
+    50%  { filter: drop-shadow(0 0 10px rgba(255,255,255,0.7)); }
+    100% { filter: drop-shadow(0 0 2px rgba(255,255,255,0.3)); }
+}
+
+#startBtn:hover {
+    transform: translateX(-50%) scale(1.15);
+    filter: drop-shadow(0 0 18px rgba(255,255,255,0.9));
+}
+
+/* Musik und Sounds unsichtbar */
+audio { display: none; }
+
+/* Fade-Out Overlay beim Start */
+#fadeOverlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+    transition: opacity 0.8s ease;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGO -->
+<img id="logo" src="vsimage/Überschriftklein.png" alt="Titel"> <!-- ERSETZEN -->
+
+<!-- STARTBUTTON -->
+<button id="startBtn"></button>
+
+<!-- Fade Overlay -->
+<div id="fadeOverlay"></div>
+
+<!-- MUSIK UND SOUNDS -->
+<audio id="bgMusic" src="VSaudio/Blood Bowl II OST - Main Theme (Alternative).mp3" preload="auto" loop></audio>
+<audio id="hoverSound" src="VSaudio/Shwush.mp3" preload="auto"></audio>
+<audio id="clickSound" src="VSaudio/Clic.mp3" preload="auto"></audio>
+
+<script>
+// Hintergrundmusik starten nach erstem Klick (iOS-Schutz)
+document.body.addEventListener("click", () => {
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.5;
+    music.play().catch(()=>{});
+}, { once: true });
+
+// Button Hover Sound
+const startBtn = document.getElementById("startBtn");
+const hoverSound = document.getElementById("hoverSound");
+const clickSound = document.getElementById("clickSound");
+const fadeOverlay = document.getElementById("fadeOverlay");
+
+startBtn.addEventListener("mouseenter", () => {
+    hoverSound.currentTime = 0;
+    hoverSound.play().catch(()=>{});
+});
+
+// Button Klick Sound + Fade-Out + Start Spiel
+startBtn.addEventListener("click", () => {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(()=>{});
+
+    // Fade-Out starten
+    fadeOverlay.style.opacity = 1;
+
+    // Navigation erst nach Sound-Dauer oder Fallback 400ms
+    const duration = clickSound.duration ? clickSound.duration * 1000 : 400;
+    setTimeout(() => {
+        window.location.href = "story.html";
+    }, duration);
+});
+</script>
+
+</body>
+</html>

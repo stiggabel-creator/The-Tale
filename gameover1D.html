@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falsche Tür!</title>
+
+<!-- Düsterer Font -->
+<link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: 'Creepster', sans-serif;
+    overflow: hidden;
+    background-image: url("vsimage/TodD1.png"); /* ersetzen */
+    background-size: cover;
+    background-position: center;
+    color: #8B0000;
+    position: relative;
+}
+
+/* Sanftes dunkles Pulsieren des Hintergrunds */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.2);
+    pointer-events: none;
+    animation: backgroundPulse 4s infinite alternate;
+}
+
+@keyframes backgroundPulse {
+    0% { background: rgba(0,0,0,0.2); }
+    50% { background: rgba(0,0,0,0.35); }
+    100% { background: rgba(0,0,0,0.2); }
+}
+
+/* Fade-In für die Seite */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    animation: fadeIn 1s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* Game-Over Text unten mittig */
+h1 {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12vw;
+    line-height: 1;
+    text-align: center;
+    color: #8B0000;
+    text-shadow: 0 0 20px black;
+    letter-spacing: 2px;
+    animation: pulseShake 3s infinite;
+}
+
+/* Pulsieren und leichtes Zittern */
+@keyframes pulseShake {
+    0%   { transform: translateX(-50%) scale(1) translateY(0); }
+    25%  { transform: translateX(-50%) scale(1.05) translateY(-2px); }
+    50%  { transform: translateX(-50%) scale(1) translateY(1px); }
+    75%  { transform: translateX(-50%) scale(1.05) translateY(-1px); }
+    100% { transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+/* Restart Button oben rechts als Bild */
+button {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 60px;
+    padding: 0;
+    border: none;
+    background: url(vsimage/neustartbutton.png) no-repeat center center;
+    background-size: contain;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+</style>
+</head>
+<body>
+
+<h1>GAME OVER!</h1>
+
+<button onclick="restartGame()"></button>
+
+<!-- Einmaliger Sound -->
+<audio id="gameOverSound" src="VSaudio/todesglocke.mp3" preload="auto"></audio>
+
+<script>
+function restartGame() {
+    window.location.href = 'seite1.html';
+}
+
+// Sound beim Laden der Seite abspielen
+window.addEventListener('load', () => {
+    const sound = document.getElementById('gameOverSound');
+    if (sound) {
+        sound.volume = 0.5; // Lautstärke anpassen
+        sound.play().catch(() => {
+            // Fehlerbehandlung (z.B. Autoplay-Sperre)
+            console.log("Audio konnte nicht automatisch gestartet werden.");
+        });
+    }
+});
+</script>
+
+</body>
+</html>
